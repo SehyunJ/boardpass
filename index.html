@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Boardpass</title>
+  <meta name="description" content="Board length, width, flex, bindings and stance from your height, weight, boots and riding style.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- share preview (note 109). og:image needs the full address -->
+  <link rel="canonical" href="https://sehyunj.github.io/boardpass/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Boardpass">
+  <meta property="og:title" content="Boardpass: walk into the shop knowing your numbers">
+  <meta property="og:description" content="Board length, width, flex, bindings and stance from your height, weight, boots and riding style. About a minute.">
+  <meta property="og:url" content="https://sehyunj.github.io/boardpass/">
+  <meta property="og:image" content="https://sehyunj.github.io/boardpass/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A snowboard planted in the snow beside a wooden height sign, and the Boardpass logo">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- ?v= on our own files: browsers that cached them before serve.py sent no-store fetch them fresh once. Bump only if a stale copy shows up again -->
+  <link rel="stylesheet" href="css/styles.css?v=20261217">
+  <!-- the import map comes first, then the 3D landing starts downloading while the page parses -->
+  <script type="importmap">{ "imports": { "three": "./vendor/three/three.module.js" } }</script>
+  <link rel="modulepreload" href="js/app.js?v=20261217">
+  <link rel="modulepreload" href="js/sizing.js?v=20261217">
+  <link rel="modulepreload" href="js/landing3d.js?v=20261217">
+  <link rel="modulepreload" href="vendor/three/three.module.js">
+  <link rel="modulepreload" href="vendor/three/three.core.js">
+</head>
+<body data-step="landing">
+  <!-- Stage: always full screen -->
+  <div class="stage" aria-hidden="true">
+    <video class="loop is-on" id="loopA" muted playsinline loop preload="none"></video>
+    <video class="loop" id="loopB" muted playsinline loop preload="none"></video>
+    <div class="snow"></div>
+    <svg class="trail" id="trail"><path id="trailPath"/></svg>
+    <div class="veil"></div>
+    <svg class="figure" id="figure" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet"></svg>
+    <!-- Body with the 3D board: a length line that follows the board's nose and tail (placed from js). The recommended
+         band on it is gone (Dec 17): the board ruler in the dock already shows the range -->
+    <div class="bruler" id="bruler" aria-hidden="true"><span class="br-txt"><b class="br-len mono"></b></span></div>
+    <div class="bangles" id="bangles" aria-hidden="true"><span class="ba"><b class="mono"></b><em>Front</em></span><span class="ba"><b class="mono"></b><em>Back</em></span></div>
+    <!-- Card with the 3D scene (note 98): chin and nose lines from the painted rider to past the planted board, and a
+         label under each (placed from js placeMarks) -->
+    <div class="smarks" id="smarks" aria-hidden="true">
+      <span class="sm-band" data-k="band"></span>
+      <span class="sm-line" data-k="nose"></span><span class="sm-line" data-k="chin"></span><span class="sm-brace" data-k="brace"></span><span class="sm-chip" data-k="chip"></span>
+      <span class="sm-cap" data-k="you"><b></b><em>You</em></span><span class="sm-cap" data-k="board"><b></b><em>Board</em></span>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <a class="logo" href="./" aria-label="Boardpass, start over">
+      <span class="logo-mark" aria-hidden="true"></span><span>Boardpass</span>
+    </a>
+    <nav class="progress" aria-label="Progress">
+      <ol>
+        <li><button type="button" data-goto="style"><span class="lbl">Style</span></button></li>
+        <li><button type="button" data-goto="body"><span class="lbl">Body</span></button></li>
+        <li><button type="button" data-goto="bindings"><span class="lbl">Bindings</span></button></li>
+        <li><button type="button" data-goto="card"><span class="lbl">Card</span></button></li>
+      </ol>
+    </nav>
+    <div class="units" id="units" role="radiogroup" aria-label="Units">
+      <button type="button" role="radio" class="u-box" data-u="imperial" aria-checked="true">ft/in · lb</button>
+      <button type="button" role="radio" class="u-box" data-u="metric" aria-checked="false" tabindex="-1">cm · kg</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 01 Landing: board slides in, style dial (Figma 02 Visual Explore: Idea_01, Idea_02, Interactive_UI_Landing) -->
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-copy">
+        <h1 id="heroTitle">Walk into the shop<br> knowing your numbers</h1>
+        <p class="hero-sub">Board length, width, flex, bindings and stance from your height, weight, boots and riding style. About a minute.</p>
+      </div>
+      <button class="btn btn-primary" type="button" id="startBtn">Build my setup</button>
+      <div class="lboard" id="lboard">
+        <svg class="lboard-svg" viewBox="-86 -18 172 36" aria-hidden="true">
+          <path class="lboard-body" id="lboardPath"/>
+          <line class="lboard-ins" id="lInsA"/><line class="lboard-ins" id="lInsB"/>
+        </svg>
+      </div>
+      <div class="ldial" id="ldial" role="radiogroup" aria-label="Preview a riding style">
+        <button type="button" role="radio" aria-checked="false" class="ldial-lbl" data-ls="park">
+          <svg class="ldial-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 15h17M7 15v4.5M17 15v4.5"/><path d="M5.5 11C8 4.5 16 4.5 18.5 11"/></svg>
+          <span>Park</span>
+        </button>
+        <button type="button" role="radio" aria-checked="false" class="ldial-lbl" data-ls="carving">
+          <svg class="ldial-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3C17.8 5.2 18.6 9.8 10.8 12S4.4 18.8 15 21"/></svg>
+          <span>Carving</span>
+        </button>
+        <button type="button" role="radio" aria-checked="false" class="ldial-lbl" data-ls="powder">
+          <svg class="ldial-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 8 9h2.5L7 14.5h10L13.5 9H16z"/><path d="M3 20c3-2 6-2 9 0s6 2 9 0"/></svg>
+          <span>Powder<br>&amp; trees</span>
+        </button>
+        <button type="button" role="radio" aria-checked="false" class="ldial-lbl" data-ls="allmountain">
+          <svg class="ldial-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.5 9.5 9l3.6 5.6 2.6-3.8 5.3 8.7z"/><circle cx="17.5" cy="5.5" r="2"/></svg>
+          <span>A bit of<br>everything</span>
+        </button>
+      </div>
+    </section>
+    <!-- mouse: the start button follows the pointer, a click anywhere on the landing starts -->
+    <div class="lcursor" id="lcursor" aria-hidden="true"><span id="lcursorTxt">Build my setup</span><svg viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5"/></svg></div>
+
+    <!-- 02 Style: horizontal accordion (Figma 03 Wireframes, 46). The open style plays its loop and shows only what it
+         sets on the board (shape, flex). The folded three stay quiet at low opacity. Same order as the landing picker.
+         The name lives in the picture (Dec 17): white at the bottom left of the still or the loop, folded or open, so it
+         does not jump when a card opens and the open card's text column keeps its height for the flex range -->
+    <section class="dock" aria-labelledby="styleQ">
+      <h2 id="styleQ" class="sr-only">How do you like to ride?</h2>
+      <div class="acc" role="radiogroup" aria-labelledby="styleQ">
+        <button type="button" role="radio" aria-checked="false" class="acc-item style-btn" data-style="park">
+          <span class="acc-media"><video muted playsinline loop preload="none" poster="media/park.jpg"></video><span class="acc-name"><svg class="acc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 15h17M7 15v4.5M17 15v4.5"/><path d="M5.5 11C8 4.5 16 4.5 18.5 11"/></svg><span class="nm">Park</span><span class="tag">Jumps and rails</span></span></span>
+          <span class="acc-body">
+            <span class="acc-specs">
+              <span class="spec"><span class="k">Shape</span><span class="v" data-v="shape"></span></span>
+              <span class="spec"><span class="k">Flex</span><span class="v" data-v="flex"></span><span class="fx" aria-hidden="true"></span></span>
+            </span>
+          </span>
+        </button>
+        <button type="button" role="radio" aria-checked="false" class="acc-item style-btn" data-style="carving">
+          <span class="acc-media"><video muted playsinline loop preload="none" poster="media/carving.jpg"></video><span class="acc-name"><svg class="acc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3C17.8 5.2 18.6 9.8 10.8 12S4.4 18.8 15 21"/></svg><span class="nm">Carving</span><span class="tag">Fast, clean turns</span></span></span>
+          <span class="acc-body">
+            <span class="acc-specs">
+              <span class="spec"><span class="k">Shape</span><span class="v" data-v="shape"></span></span>
+              <span class="spec"><span class="k">Flex</span><span class="v" data-v="flex"></span><span class="fx" aria-hidden="true"></span></span>
+            </span>
+          </span>
+        </button>
+        <button type="button" role="radio" aria-checked="false" class="acc-item style-btn" data-style="powder">
+          <span class="acc-media"><video muted playsinline loop preload="none" poster="media/powder.jpg"></video><span class="acc-name"><svg class="acc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 8 9h2.5L7 14.5h10L13.5 9H16z"/><path d="M3 20c3-2 6-2 9 0s6 2 9 0"/></svg><span class="nm">Powder &amp; trees</span><span class="tag">Steep and deep</span></span></span>
+          <span class="acc-body">
+            <span class="acc-specs">
+              <span class="spec"><span class="k">Shape</span><span class="v" data-v="shape"></span></span>
+              <span class="spec"><span class="k">Flex</span><span class="v" data-v="flex"></span><span class="fx" aria-hidden="true"></span></span>
+            </span>
+          </span>
+        </button>
+        <button type="button" role="radio" aria-checked="false" class="acc-item style-btn" data-style="allmountain">
+          <span class="acc-media"><video muted playsinline loop preload="none" poster="media/allmountain.jpg"></video><span class="acc-name"><svg class="acc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19.5 9.5 9l3.6 5.6 2.6-3.8 5.3 8.7z"/><circle cx="17.5" cy="5.5" r="2"/></svg><span class="nm">A bit of everything</span><span class="tag">Whole mountain</span></span></span>
+          <span class="acc-body">
+            <span class="acc-specs">
+              <span class="spec"><span class="k">Shape</span><span class="v" data-v="shape"></span></span>
+              <span class="spec"><span class="k">Flex</span><span class="v" data-v="flex"></span><span class="fx" aria-hidden="true"></span></span>
+            </span>
+          </span>
+        </button>
+      </div>
+      <!-- the button sits in the bottom margin under the strip -->
+      <div class="dock-foot"><button class="btn btn-primary" type="button" id="styleNext" disabled>Next</button></div>
+    </section>
+
+    <!-- 03 to 05: card panel on the right (bottom sheet on mobile) -->
+    <aside class="panel" aria-label="Your setup">
+
+      <!-- Body -->
+      <section class="sec sec-body" aria-labelledby="bodyQ">
+        <!-- the three labelled rulers say what the step asks for, so the heading is for screen readers only (Dec 17) -->
+        <h2 id="bodyQ" class="sr-only">Your height, weight and boot size.</h2>
+        <!-- tick rulers: the rider grabs the ticks and drags instead of typing. The typed inputs below stay hidden as the state.
+             Each row is label + unit, the ruler, and the value in a box (Dec 17, Sehyun's reference) -->
+        <div class="rules">
+          <div id="rHeight"><div class="rule-key"><span>Height</span><em class="rule-unit" id="wkHu">ft · in</em></div></div>
+          <div id="rWeight"><div class="rule-key"><span>Weight</span><em class="rule-unit" id="wkWu">lb</em></div></div>
+          <div id="rBoot"><div class="rule-key"><span>Boot</span></div>
+            <select id="bootSys" class="wk-sys" aria-label="Boot size system">
+              <option value="US M">US M</option><option value="US W">US W</option><option value="Mondo">Mondo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="fields" hidden>
+          <div class="field" id="heightField">
+            <label for="hFt">Height</label>
+            <div class="inrow imp">
+              <span class="unit-in"><input id="hFt" inputmode="numeric" type="number" min="4" max="7" placeholder="5" aria-label="Height, feet"><em>ft</em></span>
+              <span class="unit-in"><input id="hIn" inputmode="numeric" type="number" min="0" max="11" placeholder="10" aria-label="Height, inches"><em>in</em></span>
+            </div>
+            <div class="inrow met">
+              <span class="unit-in"><input id="hCm" inputmode="numeric" type="number" min="120" max="215" placeholder="178" aria-label="Height, centimeters"><em>cm</em></span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="wt">Weight</label>
+            <div class="inrow"><span class="unit-in"><input id="wt" inputmode="decimal" type="number" placeholder="170"><em id="wtUnit">lb</em></span></div>
+          </div>
+          <div class="field">
+            <label for="boot">Boot size</label>
+            <div class="inrow">
+              <input id="boot" inputmode="decimal" type="number" step="0.5" placeholder="10.5" aria-label="Boot size">
+            </div>
+          </div>
+        </div>
+
+        <!-- Board length is a board ruler (Dec 17, js/board-ruler.js): the track is the board, 1 cm ticks slide
+             under a fixed needle, the blue ticks are the recommended range and "Recommended" sticks to them.
+             The ruler's track carries the "Board length" name for screen readers, so there is no visible label.
+             No box around it (Dec 17): the board itself is the frame -->
+        <div class="len" id="lenBlock" aria-disabled="true">
+          <div class="len-top" id="lenTop">
+            <span class="len-rec" id="lenRec" aria-hidden="true">Recommended</span>
+          </div>
+          <!-- the length sits inside the board's tail (Dec 17 round 2). board-ruler.js moves it after the track -->
+          <div id="lenRule"><output id="lenOut" class="mono">– cm</output></div>
+          <!-- a ring while the pick is inside the recommended range, a warning triangle once it leaves it (Dec 17) -->
+          <p class="note" id="lenNote" aria-live="polite">
+            <svg class="note-ic ic-in" viewBox="-2 -2.5 20 20" aria-hidden="true"><circle cx="8" cy="8" r="6"/></svg>
+            <svg class="note-ic ic-out" viewBox="-2 .5 20 20" aria-hidden="true"><path d="M6.6 3.2a1.6 1.6 0 0 1 2.8 0l5.3 9.3a1.6 1.6 0 0 1-1.4 2.4H2.7a1.6 1.6 0 0 1-1.4-2.4Z"/><path d="M8 6.8v3.2"/><circle class="dot" cx="8" cy="12.5" r=".8"/></svg>
+            <span id="lenNoteTxt"></span>
+          </p>
+          <!-- Width and bindings follow from boot size, so on wide screens this line sits level with the boot size
+               system select, the last line of the boot row (Dec 17) -->
+          <p class="live" aria-live="polite">
+            <span><span class="k">Width</span><span class="v" id="liveWidth">–</span></span>
+            <span><span class="k">Bindings</span><span class="v mono" id="liveBind">–</span></span>
+          </p>
+        </div>
+      </section>
+
+
+      <!-- Bindings -->
+      <section class="sec sec-bindings" aria-labelledby="bindQ">
+        <!-- two groups (Dec 17): the question with its switch and hint, the angle dials with their note -->
+        <div class="bind-ask">
+          <h2 id="bindQ">Which foot goes in front?</h2>
+          <div class="seg" role="radiogroup" aria-labelledby="bindQ">
+            <button type="button" role="radio" aria-checked="true" data-stance="regular"><span class="seg-name">Regular</span><span class="seg-sub">Left foot front</span></button>
+            <button type="button" role="radio" aria-checked="false" data-stance="goofy"><span class="seg-name">Goofy</span><span class="seg-sub">Right foot front</span></button>
+          </div>
+          <p class="hint">Not sure? The foot you'd step forward with if someone gave you a push from behind goes in front.</p>
+        </div>
+        <div class="bind-angles">
+        <!-- angle arcs (Dec 17, note 92, Figma "Angle arc · v2" 197:265 and "Angle stepper" 197:166): the tick arc is
+             drawn by app.js at the box width, the ticks turn under the fixed ring at the top -->
+        <div class="dials">
+          <div class="dial" data-dial="front">
+            <div class="dial-arc" role="slider" tabindex="0" aria-label="Front binding angle" aria-valuemin="0" aria-valuemax="30" aria-valuenow="15"></div>
+            <span class="dial-lbl" aria-hidden="true">Front</span>
+            <div class="dial-ctl">
+              <button type="button" class="step" data-d="-1" aria-label="Front angle minus 3 degrees"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h13"/></svg></button>
+              <span class="val">+15°</span>
+              <button type="button" class="step" data-d="1" aria-label="Front angle plus 3 degrees"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h13M8 1.5v13"/></svg></button>
+            </div>
+          </div>
+          <div class="dial" data-dial="back">
+            <div class="dial-arc" role="slider" tabindex="0" aria-label="Back binding angle" aria-valuemin="-21" aria-valuemax="15" aria-valuenow="-6"></div>
+            <span class="dial-lbl" aria-hidden="true">Back</span>
+            <div class="dial-ctl">
+              <button type="button" class="step" data-d="-1" aria-label="Back angle minus 3 degrees"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h13"/></svg></button>
+              <span class="val">−6°</span>
+              <button type="button" class="step" data-d="1" aria-label="Back angle plus 3 degrees"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 8h13M8 1.5v13"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="angle-foot">
+          <p class="note" id="angleNote"></p>
+          <button type="button" class="angle-reset" id="angleReset" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>Reset</button>
+        </div>
+        </div>
+      </section>
+
+      <!-- Card = Boardpass D2 (note 107): the panel becomes the pass. A blue band, the board length and the binding
+           size at the biggest size, then six fields in two columns. Every field opens the step that sets it. The
+           actions under it are the pass's stub, cut off by a tear with a notch on each side -->
+      <section class="sec sec-card" aria-labelledby="cardQ">
+        <div class="card-head sr-only"><!-- the progress bar already says Card, the style rides on the length line -->
+          <h2 id="cardQ">Your setup</h2>
+          <p class="card-style" id="cardStyle"></p>
+        </div>
+        <div class="pass-band" aria-hidden="true"><span class="pass-brand"><span class="logo-mark"></span>Boardpass</span><span class="pass-style" id="passStyle"></span></div>
+        <div class="pass-main" id="tiles"></div>
+      </section>
+
+      <div class="actions">
+        <button class="btn btn-secondary" type="button" id="backBtn">Back</button>
+        <button class="btn btn-primary" type="button" id="nextBtn">Next</button>
+        <button class="btn btn-primary" type="button" id="dlBtn">Download pass</button>
+        <button class="btn btn-secondary" type="button" id="linkBtn">Copy link</button>
+        <span class="pass-date" id="passDate"></span>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="js/app.js?v=20261217"></script>
+</body>
+</html>
