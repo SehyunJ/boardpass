@@ -137,9 +137,10 @@ body[data-step="card"] .figure { width: calc(100% - var(--panel-w) - var(--gap) 
 }
 .logo { display: inline-flex; gap: var(--sp-2); align-items: center; font-weight: var(--fw-bold); letter-spacing: -0.01em; color: var(--ink); text-decoration: none; justify-self: start;
   margin-left: calc((var(--bar-row) - 24px) / 2); } /* the mark is 24 tall on a 56 row: 16 above it, so 16 more beside it */
-/* the mark (note 109): a small pass, ink with a notch on each side like the Card pass, and a white board across it.
-   Same file as the favicon, so the tab, the top bar, the pass band and the saved image show one shape */
+/* the mark (note 109): a small pass in the site blue with a notch on each side like the Card pass, and a white board
+   across it. Same file as the favicon. On the blue pass band it is reversed (white pass, blue board) so it does not sink */
 .logo-mark { flex: none; width: 24px; height: 24px; background: url("../favicon.svg") center / contain no-repeat; }
+.pass-brand .logo-mark { background-image: url("../mark-on-accent.svg"); }
 /* the units switch is built like the progress steps (note 99): the same tray (4 padding, 16 corner, the nav's white).
    Note 103: both choices show, so it reads as a switch and says what the other option is before a click. The current
    units take the nav's Active look (white box, 1 px accent stroke, accent label), the other is muted with the nav's

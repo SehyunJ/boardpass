@@ -1267,9 +1267,9 @@ function drawCard() {
   for (const cx of [0, TW]) { t.beginPath(); t.arc(cx, tear, 12 * X, 0, Math.PI * 2); t.fill(); }
   t.globalCompositeOperation = "source-over";
   t.textAlign = "left"; t.textBaseline = "alphabetic";
-  // band: the logo mark (ink pass, white board), the name, the style
-  t.save(); t.translate(P, P); t.scale(X, X); t.fillStyle = INK; t.fill(MARK_PASS);
-  t.translate(12, 12); t.rotate(-30 * Math.PI / 180); t.fillStyle = PAPER; t.fill(MARK_BOARD); t.restore();
+  // band: the logo mark reversed for the blue band (white pass, blue board), the name, the style
+  t.save(); t.translate(P, P); t.scale(X, X); t.fillStyle = PAPER; t.fill(MARK_PASS);
+  t.translate(12, 12); t.rotate(-30 * Math.PI / 180); t.fillStyle = ACCENT; t.fill(MARK_BOARD); t.restore();
   t.fillStyle = PAPER; t.font = font(600, 15); t.fillText("Boardpass", P + 32 * X, base(P, 24, 15));
   t.textAlign = "right"; t.font = font(400, 13); t.fillText(UI_STYLE[S.style].name, TW - P, base(P, 24, 13));
   // keys: 11 px semibold uppercase, faint, a little tracking
