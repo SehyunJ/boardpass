@@ -135,8 +135,11 @@ body[data-step="card"] .figure { width: calc(100% - var(--panel-w) - var(--gap) 
   position: fixed; top: 0; left: 0; right: 0; height: var(--bar-h); z-index: 5;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: var(--bar-pad) var(--bar-pad) 0;
 }
-.logo { display: inline-flex; gap: var(--sp-2); align-items: center; font-weight: var(--fw-bold); letter-spacing: -0.01em; color: var(--ink); text-decoration: none; justify-self: start;
-  margin-left: calc((var(--bar-row) - 24px) / 2); } /* the mark is 24 tall on a 56 row: 16 above it, so 16 more beside it */
+/* the top bar logo (Dec 18, note 109: "too small"): a 32 mark and the name at the title size (28 and 18 on phones).
+   The mark is centered on the 56 row: as much room beside it as above it */
+.logo { --mark: 32px; display: inline-flex; gap: var(--sp-2); align-items: center; font-size: var(--fs-title); line-height: 1; font-weight: var(--fw-bold); letter-spacing: -0.015em; color: var(--ink); text-decoration: none; justify-self: start;
+  margin-left: calc((var(--bar-row) - var(--mark)) / 2); }
+.logo .logo-mark { width: var(--mark); height: var(--mark); }
 /* the mark (note 109): a small pass in the site blue with a notch on each side like the Card pass, and a white board
    across it. Same file as the favicon. On the blue pass band it is reversed (white pass, blue board) so it does not sink */
 .logo-mark { flex: none; width: 24px; height: 24px; background: url("../favicon.svg") center / contain no-repeat; }
@@ -184,8 +187,11 @@ body[data-step="landing"] .progress { visibility: hidden; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* ---------- 01 Landing: snow, board slide-in, style dial ---------- */
-.snow { position: absolute; inset: 0; background: #eef1f5 url("../media/landing-snow-placeholder.jpg") center / cover no-repeat; opacity: 0; transition: opacity .5s var(--ease); display: none; }
-body.no3d .snow { display: block; } /* not in the render tree otherwise, so the photo never downloads */
+/* the 2D fallback's snow (no WebGL or ?2d). A soft light and a cool slope in CSS since Dec 18 (note 109): the explore
+   photo it used had no known source, so it stayed off the public site (kept in design/ui-explore/landing-2d/) */
+.snow { position: absolute; inset: 0; opacity: 0; transition: opacity .5s var(--ease); display: none;
+  background: radial-gradient(120% 90% at 72% 8%, #ffffff 0%, rgba(255, 255, 255, 0) 62%), linear-gradient(168deg, #f6f8fb 0%, #e9eef4 55%, #dfe6ee 100%); }
+body.no3d .snow { display: block; }
 body[data-step="landing"].no3d .snow { opacity: 1; } /* the photo only loads for the 2D fallback */
 body[data-step="landing"] .stage { background: #e7ecf1; } /* snow tone while the 3D scene loads */
 .trail { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; transition: opacity .6s var(--ease); }
@@ -811,6 +817,7 @@ body.has3d[data-step="body"] .bruler { opacity: 1; transition-duration: var(--du
 /* ---------- Mobile: stage on top, bottom sheet ---------- */
 @media (max-width: 767px) {
   :root { --gap: 12px; --fs-display: 30px; --fs-title: 18px; --fs-body: 14px; --fs-small: 12px; }
+  .logo { --mark: 28px; }
   /* --bar-pad follows --gap (12), so the logo row, the units tray and the steps under them share one 12 side margin.
      The steps sit 8 under the units tray, which is as tall as they are */
   .topbar { grid-template-columns: 1fr auto; }
