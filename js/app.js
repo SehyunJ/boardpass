@@ -1213,7 +1213,7 @@ function rrect(ctx, x, y, w, h, r) {
 // length and the binding size at the biggest size, waist and angles, flex and stance, type and rider, a tear, and a
 // stub with a QR code of the share link ("Scan for the full setup" opens this card)
 // the logo mark in 24 units, the same paths as favicon.svg (note 109)
-const MARK_PASS = new Path2D("M6 0H18A6 6 0 0 1 24 6V9.75A2.25 2.25 0 0 0 24 14.25V18A6 6 0 0 1 18 24H6A6 6 0 0 1 0 18V14.25A2.25 2.25 0 0 0 0 9.75V6A6 6 0 0 1 6 0Z");
+const MARK_PASS = new Path2D("M6 0H18A6 6 0 0 1 24 6V8.908A1 1 0 0 1 23.308 9.859A2.25 2.25 0 0 0 23.308 14.141A1 1 0 0 1 24 15.092V18A6 6 0 0 1 18 24H6A6 6 0 0 1 0 18V15.092A1 1 0 0 1 0.692 14.141A2.25 2.25 0 0 0 0.692 9.859A1 1 0 0 1 0 8.908V6A6 6 0 0 1 6 0Z");
 const MARK_BOARD = new Path2D("M-6.6-2.2Q0-1.7 6.6-2.2C8.3-2.2 9-1.2 9 0S8.3 2.2 6.6 2.2Q0 1.7-6.6 2.2C-8.3 2.2-9 1.2-9 0S-8.3-2.2-6.6-2.2Z");
 const INK = "#11151c", MUTED = "#5b6472", FAINT = "#8a93a3", LINE = "#e3e6eb", ACCENT = "#2d5bff", AMBER = "#a86400", FILL = "#f2f4f7", PAPER = "#ffffff";
 function noteIcon(ctx, x, y, n, s = 1) { // the ring or the triangle of the length note, in a 20 × s box
